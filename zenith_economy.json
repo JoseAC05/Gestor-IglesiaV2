@@ -1,0 +1,88 @@
+{
+  "name": "Zenith Economy News - Boletín 2H (Final)",
+  "nodes": [
+    {
+      "parameters": {
+        "schedule": {
+          "mode": "interval",
+          "interval": 2,
+          "unit": "hours"
+        }
+      },
+      "id": "e30e7045-3162-4302-86a0-562a198c634c",
+      "name": "Cron (Cada 2 Horas)",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [
+        300,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": "gemini-2.5-flash-preview-05-20",
+        "systemInstruction": "Actúa como un periodista financiero y analista de mercados especializado en economía digital, criptomonedas, forex y trading profesional.\nTu tarea es redactar un boletín informativo breve, preciso y atractivo para el canal “Zenith Economy News” en español.",
+        "prompt": "Utiliza la herramienta de Búsqueda de Google para encontrar información reciente (últimas 6 horas) sobre 'últimas noticias de Bitcoin, Ethereum, Forex USD EUR JPY, y sentimiento de mercado cripto y trading profesional'.\n\nLuego, genera el boletín de noticias siguiendo el siguiente formato y reglas:\n\n### Formato y estilo:\n- Extensión total: entre 120 y 180 palabras.\n- Lenguaje: español claro, profesional y fluido.\n- Divide en secciones con emojis:\n - 💰 Criptomonedas\n - 📈 Trading y Forex\n - 🌎 Economía Global\n- Incluye:\n - Una línea de *sentimiento actual del mercado* (optimismo, cautela, volatilidad, etc.)\n - 3 a 5 titulares o resúmenes breves con *etiquetas de impacto*: [Alta], [Media], [Baja]\n - Una *mini proyección* basada solo en datos actuales (no histórica)\n - Un *Dato del día* o curiosidad reciente (solo si proviene de las noticias actuales)\n - Un *cierre con llamado a seguir el canal*\n\n### Reglas adicionales:\n- Todas las noticias deben estar basadas en hechos recientes (del mismo día o últimas 6 horas).\n- No inventes nombres, cifras ni eventos pasados.\n- Si una noticia viene en inglés, tradúcela correctamente al español.\n- Si la búsqueda no trae noticias, indica que el mercado se mantiene estable sin grandes cambios. \n\nEjemplo de salida esperada: \n\n🌙 *Zenith Economy News – Actualización de la Noche*\n\n🧭 Sentimiento actual: cautela en los mercados tras datos mixtos de inflación en EE.UU. y declaraciones del BCE.\n\n💰 *Criptomonedas [Alta]:* Bitcoin se mantiene sobre los $68,000 impulsado por un aumento en el volumen institucional. \n📈 *Forex [Media]:* El dólar retrocede frente al euro luego de comentarios de la Reserva Federal sobre política monetaria. \n🌎 *Economía Global [Baja]:* Asia cierra con resultados mixtos mientras los inversores evalúan los reportes trimestrales. \n\n📚 *Dato del día:* Ethereum registró un aumento del 5% en transacciones DeFi durante las últimas 24 horas.",
+        "outputJson": false,
+        "additionalOptions": {
+          "tools": [
+            {
+              "tool": "google_search"
+            }
+          ]
+        }
+      },
+      "id": "e668c24f-a0e2-45e0-8260-24483a311181",
+      "name": "Generar Boletín (Gemini y Búsqueda)",
+      "type": "n8n-nodes-base.gemini",
+      "typeVersion": 1,
+      "position": [
+        700,
+        300
+      ],
+      "credentials": {
+        "geminiApi": {
+          "id": "geminiApiCredential",
+          "name": "Gemini API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "Boletín listo para enviar: {{ $json.text }}"
+      },
+      "id": "c165d66d-1718-472d-8625-f772410a5682",
+      "name": "Envío a WhatsApp (Pendiente)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        900,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Cron (Cada 2 Horas)": [
+      [
+        "Generar Boletín (Gemini y Búsqueda)"
+      ]
+    ],
+    "Generar Boletín (Gemini y Búsqueda)": [
+      [
+        "Envío a WhatsApp (Pendiente)"
+      ]
+    ]
+  },
+  "active": false,
+  "settings": {
+    "workflow": {
+      "mode": "production"
+    }
+  },
+  "staticData": null,
+  "tags": [],
+  "versionId": "6f20421e-f3b7-4b7b-9c60-a7d185ef3b63",
+  "triggerCount": 0,
+  "folder": null,
+  "nodesPositions": {}
+}
